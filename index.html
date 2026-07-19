@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Élan</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2B3340">
+<meta name="background-color" content="#F5F5F3">
+
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Élan">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F5F3;
+    --bg-card: #FFFFFF;
+    --ink: #23262B;
+    --ink-soft: #6C7278;
+    --violet: #4B5768;
+    --violet-deep: #2B3340;
+    --violet-soft: #E9EBEE;
+    --amber: #927D5A;
+    --amber-soft: #EFEAE0;
+    --teal: #5E8277;
+    --teal-soft: #E7EEEB;
+    --coral: #A3705F;
+    --coral-soft: #F1E6E1;
+    --line: #E3E1DB;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,20,20,0.05);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter', sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:560px;margin:0 auto;padding:20px 16px 90px;position:relative;}
+
+  /* HEADER */
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:var(--violet-deep);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand-mark svg{width:18px;height:18px;}
+  .brand h1{font-family:'Inter',sans-serif;font-size:19px;font-weight:700;margin:0;color:var(--ink);letter-spacing:-.01em;}
+  .brand span{display:block;font-size:11px;color:var(--ink-soft);font-weight:500;text-transform:uppercase;letter-spacing:.06em;}
+
+  .streak-badge{
+    display:flex;align-items:center;gap:6px;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    padding:7px 12px;border-radius:8px;
+    font-weight:700;color:var(--ink-soft);font-size:13px;
+    white-space:nowrap;
+  }
+
+  /* VITALITY BAR */
+  .vitality{
+    background:var(--bg-card);border-radius:var(--radius);padding:14px 16px;
+    box-shadow:var(--shadow);margin-bottom:16px;border:1px solid var(--line);
+  }
+  .vitality-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .vitality-top .lvl{font-weight:700;color:var(--ink);font-size:14px;}
+  .vitality-top .pts{font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .track{height:8px;border-radius:99px;background:var(--violet-soft);overflow:hidden;position:relative;}
+  .fill{
+    height:100%;border-radius:99px;
+    background:var(--violet);
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* MORNING CARD */
+  .morning{
+    background:var(--bg-card);border:1px solid var(--line);border-left:3px solid var(--violet-deep);
+    color:var(--ink);border-radius:var(--radius);padding:20px;margin-bottom:20px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .morning-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-soft);margin-bottom:8px;}
+  .morning-msg{font-size:17px;font-weight:500;line-height:1.45;margin:0 0 16px;color:var(--ink);}
+  .morning-btn{
+    background:var(--violet-deep);color:#fff;border:none;border-radius:8px;
+    padding:10px 16px;font-weight:600;font-size:13.5px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;transition:opacity .15s;
+  }
+  .morning-btn:active{opacity:.8;}
+  .morning-btn.done{background:var(--violet-soft);color:var(--ink-soft);}
+
+  /* TABS */
+  .tabs{display:flex;gap:4px;background:var(--violet-soft);padding:3px;border-radius:10px;margin-bottom:18px;}
+  .tab{
+    flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-weight:600;
+    font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none;transition:all .2s;
+  }
+  .tab.active{background:#fff;color:var(--ink);box-shadow:var(--shadow);}
+
+  /* STEP FLOW (message + planification du matin) */
+  .step-indicator{display:flex;align-items:center;gap:6px;justify-content:center;margin-bottom:14px;}
+  .step-dot{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .2s;}
+  .step-dot.active{background:var(--violet-deep);width:18px;border-radius:99px;}
+  .step-label{text-align:center;font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;}
+
+  .section-title{
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .section-title:first-child{margin-top:0;}
+  .edit-link{
+    text-transform:none;letter-spacing:0;color:var(--violet-deep);cursor:pointer;font-weight:600;font-size:12px;
+  }
+
+  /* CARD LIST ITEMS */
+  .card{
+    background:var(--bg-card);border-radius:10px;padding:12px 14px;margin-bottom:8px;
+    box-shadow:var(--shadow);border:1px solid var(--line);
+  }
+  .row{display:flex;align-items:center;gap:12px;}
+  .check{
+    flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:all .15s;background:#fff;
+  }
+  .check.on{background:var(--violet-deep);border-color:var(--violet-deep);}
+  .check svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;opacity:0;transform:scale(.5);transition:all .15s;}
+  .check.on svg{opacity:1;transform:scale(1);}
+  .row-label{flex:1;font-weight:600;font-size:14px;}
+  .row-label.done{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--line);}
+  .icon-chip{
+    flex:none;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    font-size:14px;background:var(--violet-soft);
+  }
+  .del-btn{
+    flex:none;width:22px;height:22px;border-radius:6px;border:none;background:transparent;
+    color:var(--line);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .del-btn:hover{color:var(--coral);}
+
+  .subtasks{margin:8px 0 0 36px;display:flex;flex-direction:column;gap:6px;}
+  .sub-row{display:flex;align-items:center;gap:9px;}
+  .sub-check{
+    width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);flex:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s;
+  }
+  .sub-check.on{background:var(--violet);border-color:var(--violet);}
+  .sub-check svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3.5;opacity:0;}
+  .sub-check.on svg{opacity:1;}
+  .sub-label{font-size:13px;font-weight:500;}
+  .sub-label.done{color:var(--ink-soft);text-decoration:line-through;}
+  .sub-input{
+    flex:1;border:none;border-bottom:1px dashed var(--line);background:transparent;font-size:12.5px;
+    font-weight:500;padding:4px 0;font-family:inherit;color:var(--ink);
+  }
+  .sub-input:focus{outline:none;border-color:var(--violet);}
+
+  .progress-mini{height:5px;border-radius:99px;background:var(--violet-soft);margin-top:8px;overflow:hidden;}
+  .progress-mini .f{height:100%;background:var(--violet);border-radius:99px;transition:width .4s;}
+
+  /* ADD BAR */
+  .add-bar{display:flex;gap:8px;margin-top:10px;}
+  .add-bar.mini{margin-top:6px;}
+  .add-bar input{
+    flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;
+    font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink);
+  }
+  .add-bar input:focus{outline:none;border-color:var(--violet);}
+  .add-bar button{
+    flex:none;background:var(--violet-deep);color:#fff;border:none;border-radius:8px;
+    width:38px;font-size:18px;font-weight:600;cursor:pointer;
+  }
+
+  .empty{
+    text-align:center;padding:24px 10px;color:var(--ink-soft);font-size:13px;font-weight:500;
+  }
+
+  /* PLANNING (sections santé / travail / famille / sport) */
+  .plan-card{background:var(--bg-card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:8px;}
+  .plan-hint{font-size:13px;color:var(--ink-soft);font-weight:500;margin:0 0 16px;line-height:1.5;}
+  .cat-block{margin-bottom:18px;}
+  .cat-block:last-of-type{margin-bottom:6px;}
+  .cat-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .cat-label{font-weight:700;font-size:13.5px;color:var(--ink);}
+  .cat-empty{font-size:12.5px;color:var(--ink-soft);font-weight:500;padding:2px 2px 8px;}
+  .plan-validate{
+    width:100%;background:var(--violet-deep);color:#fff;border:none;
+    border-radius:8px;padding:12px;font-weight:600;font-size:14px;cursor:pointer;margin-top:6px;
+  }
+  .plan-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .sum-chip{
+    display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;
+    padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-soft);
+  }
+
+  /* GOALS */
+  .goal-card{background:var(--bg-card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--line);}
+  .goal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;}
+  .goal-title{font-weight:700;font-size:15px;color:var(--ink);}
+  .goal-pct{font-size:12px;font-weight:600;color:var(--ink-soft);}
+  .steps{display:flex;flex-direction:column;gap:8px;}
+  .constellation{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;}
+  .star{width:9px;height:9px;position:relative;}
+  .star svg{width:100%;height:100%;}
+
+  /* MOOD */
+  .mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;}
+  .mood-opt{
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;
+    cursor:pointer;font-size:22px;transition:all .15s;
+  }
+  .mood-opt.sel{border-color:var(--violet-deep);background:var(--violet-soft);}
+  .slider-wrap{margin:8px 0 18px;}
+  .slider-label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  input[type=range]{width:100%;accent-color:var(--violet-deep);}
+  .mood-save{
+    width:100%;background:var(--violet-deep);color:#fff;border:none;border-radius:8px;padding:11px;
+    font-weight:600;font-size:14px;cursor:pointer;
+  }
+  .history{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
+  .hist-row{display:flex;align-items:center;gap:10px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;}
+  .hist-emoji{font-size:16px;}
+  .hist-date{color:var(--ink-soft);font-weight:600;font-size:11px;margin-left:auto;}
+
+  /* STATS */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+  .stat-card{background:var(--bg-card);border-radius:10px;padding:14px 10px;text-align:center;box-shadow:var(--shadow);border:1px solid var(--line);}
+  .stat-icon{font-size:17px;margin-bottom:4px;}
+  .stat-num{font-size:20px;font-weight:700;color:var(--ink);line-height:1.2;}
+  .stat-label{font-size:11px;color:var(--ink-soft);font-weight:600;margin-top:2px;}
+  .rate-row{margin-bottom:14px;}
+  .rate-row:last-child{margin-bottom:0;}
+  .rate-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;}
+  .cat-stat-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .cat-stat-row:last-child{margin-bottom:0;}
+  .cat-stat-top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px;}
+
+  /* TOAST */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;font-size:13px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.18);opacity:0;transition:all .3s;pointer-events:none;z-index:50;
+    display:flex;align-items:center;gap:8px;max-width:90%;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .loading{padding:60px 20px;text-align:center;color:var(--ink-soft);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading" id="loading">Réveil d'Élan…</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'elan-state-v2';
+const todayStr = () => new Date().toISOString().slice(0,10);
+const dayOfYear = d => { const s=new Date(d.getFullYear(),0,0); return Math.floor((d-s)/864e5); };
+
+const MESSAGES = [
+"Le principe de toutes choses est l'eau. — Thalès",
+"Rien ne vient de rien. — Anaximandre",
+"On ne se baigne jamais deux fois dans le même fleuve. — Héraclite",
+"Le caractère de l'homme, c'est son destin. — Héraclite",
+"Un caractère, c'est le destin d'un homme. — Héraclite",
+"Le soleil est nouveau chaque jour. — Héraclite",
+"Les yeux sont des témoins plus exacts que les oreilles. — Héraclite",
+"L'être est, le non-être n'est pas. — Parménide",
+"Éduquez les enfants, il ne sera pas nécessaire de punir les hommes. — Pythagore",
+"Rien n'existe que les atomes et le vide. — Démocrite",
+"Le monde entier est ma patrie. — Démocrite",
+"L'homme est la mesure de toute chose. — Protagoras",
+"Connais-toi toi-même. — Socrate",
+"Je sais que je ne sais rien. — Socrate",
+"Il n'y a qu'un bien, la science, et un seul mal, l'ignorance. — Socrate",
+"Nul n'est méchant volontairement. — Socrate",
+"Sois exigeant avec toi-même et indulgent envers les autres. — Socrate",
+"Mieux vaut subir l'injustice que la commettre. — Socrate",
+"Le philosophe est celui qui aime la sagesse. — Platon",
+"La nécessité est mère de l'invention. — Platon",
+"L'ignorance, mère de tous les maux. — Platon",
+"La musique donne une âme à nos cœurs et des ailes à la pensée. — Platon",
+"Les hommes bons n'ont pas besoin de lois pour agir avec responsabilité. — Platon",
+"La beauté est la splendeur du vrai. — Platon",
+"Les hommes bons n'ont pas besoin d'être commandés par une loi. — Platon",
+"L'amour est la joie de contempler la beauté. — Platon",
+"Ceux qui savent racontent, ceux qui ne savent pas se disputent. — Platon",
+"Rien n'échappe au regard des dieux. — Platon",
+"L'homme est un animal politique. — Aristote",
+"La nature ne fait rien en vain. — Aristote",
+"Le sage ne dit pas tout ce qu'il pense, mais il pense tout ce qu'il dit. — Aristote",
+"Il est le propre de l'homme instruit de chercher la précision dans chaque genre de choses, autant que la nature du sujet l'admet. — Aristote",
+"Le tout est plus que la somme de ses parties. — Aristote",
+"La racine de l'éducation est amère, mais le fruit est doux. — Aristote",
+"Plus la connaissance est grande, plus le doute est grand. — Aristote",
+"La patience est amère, mais son fruit est doux. — Aristote",
+"Les amis sont une même âme habitant deux corps. — Aristote",
+"C'est le propre d'un esprit cultivé de pouvoir entretenir une pensée sans l'accepter. — Aristote",
+"Il ne faut pas craindre la mort, car tant que nous existons, la mort n'est pas là, et quand la mort est là, nous n'existons plus. — Épicure",
+"Ne gâche pas ce que tu as en désirant ce que tu n'as pas. — Épicure",
+"L'homme qui n'a pas assez ne sera jamais satisfait, quoi qu'il possède. — Épicure",
+"Vis caché. — Épicure",
+"Le sage ne fuit pas la vie, mais il ne craint pas non plus de ne plus vivre. — Épicure",
+"Il vaut mieux, en gardant sa liberté, prendre des décisions hasardeuses, que d'être esclave, et prendre des décisions inéluctables. — Épicure",
+"Je cherche un homme. — Diogène de Sinope",
+"Le plus beau privilège de l'homme, c'est de pouvoir mépriser les richesses. — Diogène de Sinope",
+"J'ai vu un enfant boire dans ses mains ; alors j'ai jeté mon gobelet. — Diogène de Sinope",
+"Il faut tendre la main aux hommes, non pas leur donner un coup de pied lorsqu'ils tombent. — Diogène de Sinope",
+"L'homme qui a le plus de désirs ressemble le plus aux dieux, car ceux-ci n'en ont aucun. — Diogène de Sinope",
+"Il n'est pas de vent favorable pour celui qui ne sait où il va. — Sénèque",
+"Ce n'est pas parce que les choses sont difficiles que nous n'osons pas, c'est parce que nous n'osons pas qu'elles sont difficiles. — Sénèque",
+"Le temps guérit ce que la raison ne peut guérir. — Sénèque",
+"La vie, si l'on sait en user, est longue. — Sénèque",
+"Ce n'est pas parce que nous n'osons pas que les choses sont difficiles, c'est parce qu'elles sont difficiles que nous n'osons pas. — Sénèque",
+"On n'a jamais fini d'apprendre à vivre. — Sénèque",
+"La colère est un moment de folie. — Sénèque",
+"Le hasard ne donne rien en propre. — Sénèque",
+"Personne n'est libre s'il n'est maître de lui-même. — Sénèque",
+"Il n'y a qu'une seule voie vers le bonheur : cesser de s'inquiéter des choses qui ne dépendent pas de notre volonté. — Épictète",
+"Supporte et abstiens-toi. — Épictète",
+"Les hommes sont troublés non par les choses, mais par les opinions qu'ils ont des choses. — Épictète",
+"La richesse ne consiste pas à posséder de grands biens, mais à avoir peu de besoins. — Épictète",
+"Ce qui ne t'arrête pas te renforce. — Marc Aurèle",
+"Le meilleur moyen de te venger, c'est de ne pas ressembler à celui qui t'a offensé. — Marc Aurèle",
+"Tout ce qui arrive est aussi habituel et connu que la rose au printemps. — Marc Aurèle",
+"L'obstacle à l'action fait avancer l'action. Ce qui se met en travers du chemin devient le chemin. — Marc Aurèle",
+"Le bonheur de ta vie dépend de la qualité de tes pensées. — Marc Aurèle",
+"Très peu de choses sont nécessaires pour rendre une vie heureuse. — Marc Aurèle",
+"Nulle part on ne trouve de retraite plus tranquille et plus paisible que dans sa propre âme. — Marc Aurèle",
+"La perfection du caractère est celle-ci : vivre chaque jour comme si c'était le dernier. — Marc Aurèle",
+"Un homme sage n'est jamais surpris ni dérouté. — Zénon de Cittium",
+"Le but de la vie est de vivre en accord avec la nature. — Zénon de Cittium",
+"Choisis un travail que tu aimes et tu n'auras pas à travailler un seul jour de ta vie. — Confucius",
+"Peu importe la lenteur avec laquelle tu avances, tant que tu ne t'arrêtes pas. — Confucius",
+"Ce que tu ne veux pas qu'on te fasse, ne le fais pas à autrui. — Confucius",
+"L'homme qui déplace une montagne commence par déplacer de petites pierres. — Confucius",
+"Le sage ne s'inquiète pas de ne pas être connu des autres, il s'inquiète de ne pas les connaître. — Confucius",
+"La vraie connaissance est de connaître l'étendue de son ignorance. — Confucius",
+"Trois choses ne reviennent jamais : la flèche lancée, la parole prononcée et l'occasion perdue. — Confucius",
+"Dans un pays bien gouverné, la pauvreté est chose honteuse. Dans un pays mal gouverné, la richesse est chose honteuse. — Confucius",
+"Un voyage de mille lieues commence toujours par un premier pas. — Lao Tseu",
+"Connaître les autres, c'est sagesse ; se connaître soi-même, c'est sagesse supérieure. — Lao Tseu",
+"Celui qui sait qu'il a assez est riche. — Lao Tseu",
+"Le silence est une grande source de force. — Lao Tseu",
+"L'eau, à force de patience, use la pierre. — Lao Tseu",
+"Vaincre les autres demande de la force, se vaincre soi-même exige plus de force encore. — Lao Tseu",
+"Ce que nous pensons, nous le devenons. — Bouddha",
+"Trois choses ne peuvent rester longtemps cachées : le soleil, la lune et la vérité. — Bouddha",
+"Le voyage de mille lieues commence par un pas. — Bouddha",
+"La paix vient de l'intérieur. Ne la cherche pas à l'extérieur. — Bouddha",
+"Un esprit rempli de compassion est un puissant remède contre le monde en cette période trouble. — Bouddha",
+"Vous ne serez pas puni pour votre colère, vous serez puni par votre colère. — Bouddha",
+"Ne crois rien parce qu'on te l'a dit ; examine par toi-même. — Bouddha",
+"Aime et fais ce que tu veux. — Saint Augustin",
+"Notre cœur est sans repos, tant qu'il ne repose en toi. — Saint Augustin",
+"Le doute n'est pas un état agréable, mais la certitude est ridicule. — Voltaire",
+"Le monde entier souffre par manque de connaissance de soi. — Saint Augustin",
+"La grâce de Dieu ne trouve personne juste, mais elle rend juste celui qu'elle trouve. — Saint Augustin",
+"La foi précède l'intelligence. — Saint Anselme",
+"La joie n'est pas dans les choses, elle est en nous. — Thomas d'Aquin",
+"Il est bien plus dangereux de mal user de la raison que de ne pas en user du tout. — Thomas d'Aquin",
+"Il vaut mieux être craint qu'aimé, s'il n'est pas possible d'être les deux à la fois. — Machiavel",
+"Qui veut la fin, veut les moyens. — Machiavel",
+"Un prince ne doit avoir d'autre objet, d'autre pensée, ne prendre d'autre matière à cœur que la guerre. — Machiavel",
+"Que sais-je ? — Montaigne",
+"Il n'y a point de conversation plus douce que celle d'un ami sûr. — Montaigne",
+"La vraie liberté, c'est de pouvoir toute chose sur soi. — Montaigne",
+"Il faut se réserver une arrière-boutique toute nôtre. — Montaigne",
+"La plus grande chose du monde, c'est de savoir être à soi. — Montaigne",
+"Je n'enseigne point, je raconte. — Montaigne",
+"Le mariage est comme une cage, les oiseaux dehors se désespèrent d'y entrer, et ceux dedans de s'en échapper. — Montaigne",
+"Le cœur a ses raisons que la raison ne connaît point. — Pascal",
+"Le silence éternel de ces espaces infinis m'effraie. — Pascal",
+"La dernière démarche de la raison est de reconnaître qu'il y a une infinité de choses qui la surpassent. — Pascal",
+"Le nez de Cléopâtre, s'il eût été plus court, toute la face de la terre aurait changé. — Pascal",
+"Se moquer de la philosophie, c'est vraiment philosopher. — Pascal",
+"L'homme passe l'homme. — Pascal",
+"Je pense, donc je suis. — Descartes",
+"Il ne suffit pas d'avoir l'esprit bon, mais le principal est de l'appliquer bien. — Descartes",
+"Diviser chacune des difficultés en autant de parcelles qu'il se pourrait pour les mieux résoudre. — Descartes",
+"Excepté notre pensée, il n'y a rien absolument en notre pouvoir. — Descartes",
+"Je doute donc je pense, je pense donc je suis. — Descartes",
+"Un esprit sain dans un corps sain. — attribué (formule latine antique)",
+"La volonté est par nature si libre qu'elle ne peut jamais être contrainte. — Descartes",
+"Deus sive Natura : Dieu, c'est-à-dire la Nature. — Spinoza",
+"L'homme libre ne pense à rien moins qu'à la mort, et sa sagesse est une méditation, non de la mort, mais de la vie. — Spinoza",
+"Le désir est l'essence même de l'homme. — Spinoza",
+"Toute détermination est négation. — Spinoza",
+"Ceux qui savent tirer un vrai profit des rencontres, savent aussi tirer profit des solitudes. — Spinoza",
+"La paix n'est pas absence de guerre, elle est une vertu qui naît de la force d'âme. — Spinoza",
+"Plus nous comprenons les choses singulières, plus nous comprenons Dieu. — Spinoza",
+"La vie de l'homme dans l'état de nature est solitaire, pauvre, dégoûtante, brutale et courte. — Hobbes",
+"Le pouvoir de l'homme, pris universellement, consiste dans ses moyens présents pour obtenir un bien futur apparent. — Hobbes",
+"Il vaut mieux affronter les objections en les prévenant, que de les combattre après coup. — Francis Bacon",
+"La nature ne se laisse commander qu'en lui obéissant. — Francis Bacon",
+"L'esprit humain n'est en aucun cas une table rase. — Leibniz",
+"Rien n'est sans raison. — Leibniz",
+"La musique est un exercice caché d'arithmétique. — Leibniz",
+"Notre esprit n'a de repos que dans la recherche de la vérité. — Leibniz",
+"L'entendement humain n'a rien qui n'ait d'abord été dans les sens, sinon l'entendement lui-même. — Leibniz",
+"L'esprit de l'homme est comme une feuille blanche. — Locke",
+"Le but de la loi n'est pas d'abolir ou de restreindre la liberté, mais de la préserver et de l'accroître. — Locke",
+"Chaque homme a un droit de propriété sur sa propre personne. — Locke",
+"L'homme est né libre, et partout il est dans les fers. — Rousseau",
+"Tout est bien sortant des mains de l'Auteur des choses, tout dégénère entre les mains de l'homme. — Rousseau",
+"On ne connaît véritablement que ce qu'on aime. — Rousseau",
+"La conscience est la voix de l'âme. — Rousseau",
+"Renoncer à sa liberté, c'est renoncer à sa qualité d'homme. — Rousseau",
+"La force est une puissance physique ; je ne vois point quelle moralité peut résulter de ses effets. — Rousseau",
+"Le premier mouvement de la nature est toujours droit. — Rousseau",
+"Tout homme a le droit de risquer sa propre vie pour la conserver. — Rousseau",
+"Je ne suis pas d'accord avec ce que vous dites, mais je me battrai jusqu'à la mort pour que vous ayez le droit de le dire. — attribué à Voltaire",
+"Le mieux est l'ennemi du bien. — Voltaire",
+"La superstition est à la religion ce que l'astrologie est à l'astronomie. — Voltaire",
+"Le travail éloigne de nous trois grands maux : l'ennui, le vice et le besoin. — Voltaire",
+"Ce n'est pas une petite entreprise que de rendre les hommes heureux, il suffit de les rendre libres. — Voltaire",
+"Les gens sensés sont les meilleurs livres. — Voltaire",
+"Chaque joueur doit accepter les règles du jeu. — Voltaire",
+"Il n'y a point de hasard, tout est épreuve, ou punition, ou récompense, ou prévoyance. — Voltaire",
+"Le doute n'est pas une condition agréable, mais la certitude est absurde. — Voltaire",
+"Un homme n'est point pauvre parce qu'il n'a rien, il est pauvre lorsqu'il ne travaille pas. — Montesquieu",
+"Le meilleur gouvernement est celui où les hommes obéissent le plus aux magistrats, et les magistrats le plus aux lois. — Montesquieu",
+"La liberté est le droit de faire tout ce que les lois permettent. — Montesquieu",
+"Il n'y a que les grandes passions qui puissent élever l'âme aux grandes choses. — Diderot",
+"Le scepticisme est le premier pas vers la vérité. — Diderot",
+"De la discussion jaillit la lumière. — Diderot",
+"Il faut détruire les préjugés qui entretiennent l'ignorance et le fanatisme. — d'Alembert",
+"Aie le courage de te servir de ton propre entendement. — Kant",
+"Deux choses remplissent l'âme d'admiration : le ciel étoilé au-dessus de moi et la loi morale en moi. — Kant",
+"Il n'existe rien au monde, ni même en dehors du monde, qui puisse être tenu pour bon sans restriction, si ce n'est une bonne volonté. — Kant",
+"Sapere aude ! Aie le courage de te servir de ton propre entendement. — Kant",
+"La paix perpétuelle n'est pas une chimère, mais un problème qui, résolu peu à peu, se rapproche continuellement de son but. — Kant",
+"La science est un savoir organisé. La sagesse est une vie organisée. — Kant",
+"Nous ne connaissons les choses que telles qu'elles nous apparaissent, jamais telles qu'elles sont en elles-mêmes. — Kant",
+"Le mensonge est l'abandon, et pour ainsi dire l'anéantissement, de la dignité de l'homme. — Kant",
+"L'expérience sans la théorie est aveugle, mais la théorie sans l'expérience n'est qu'un jeu intellectuel. — Kant",
+"L'histoire nous enseigne que les hommes n'ont jamais rien appris de l'histoire. — Hegel",
+"La chouette de Minerve ne prend son envol qu'au crépuscule. — Hegel",
+"Ce qui est raisonnable est réel, ce qui est réel est raisonnable. — Hegel",
+"L'esprit ne repose jamais, il est toujours en mouvement. — Hegel",
+"Le maître et l'esclave se définissent l'un par rapport à l'autre. — Hegel",
+"L'homme n'est un homme véritable que par sa liberté. — Hegel",
+"Le monde est ma représentation. — Schopenhauer",
+"La vie oscille comme un pendule entre la douleur et l'ennui. — Schopenhauer",
+"Chaque être humain prend les limites de son propre champ de vision pour les limites du monde. — Schopenhauer",
+"Les livres ne sont, dans le meilleur des cas, que la trace des pensées d'un homme. — Schopenhauer",
+"Nous cessons de craindre ce que nous avons appris à comprendre. — Schopenhauer",
+"L'homme peut faire ce qu'il veut, mais il ne peut vouloir ce qu'il veut. — Schopenhauer",
+"La compassion est le fondement de toute morale. — Schopenhauer",
+"Le bonheur appartient à ceux qui se suffisent à eux-mêmes. — Schopenhauer",
+"La vie ne se comprend qu'à rebours, mais elle se vit en avant. — Kierkegaard",
+"Ose être toi-même. — Kierkegaard",
+"Il faut avoir le courage de dire tout haut ce qui est pensé tout bas. — Kierkegaard",
+"La foi commence précisément là où la pensée s'arrête. — Kierkegaard",
+"La porte du bonheur ne s'ouvre que vers l'extérieur. — Kierkegaard",
+"Les philosophes n'ont fait qu'interpréter le monde de diverses manières ; ce qui importe, c'est de le transformer. — Marx",
+"La religion est l'opium du peuple. — Marx",
+"Ce n'est pas la conscience des hommes qui détermine leur être, c'est leur être social qui détermine leur conscience. — Marx",
+"De chacun selon ses capacités, à chacun selon ses besoins. — Marx",
+"Le plus grand bonheur du plus grand nombre est le fondement de la morale et de la législation. — Bentham",
+"La question n'est pas : peuvent-ils raisonner ? Ni : peuvent-ils parler ? Mais : peuvent-ils souffrir ? — Bentham",
+"Sur lui-même, sur son propre corps et son propre esprit, l'individu est souverain. — John Stuart Mill",
+"La seule liberté qui mérite ce nom est celle de poursuivre notre propre bien à notre manière. — John Stuart Mill",
+"Ce qui ne me tue pas me rend plus fort. — Nietzsche",
+"Deviens ce que tu es. — Nietzsche",
+"Dieu est mort. — Nietzsche",
+"La vie sans musique serait une erreur. — Nietzsche",
+"Celui qui a un pourquoi vivre peut supporter presque tous les comment. — Nietzsche",
+"La folie est rare chez les individus, mais dans les groupes, les partis, les nations et les époques, elle est la règle. — Nietzsche",
+"Ce n'est pas le doute, c'est la certitude qui rend fou. — Nietzsche",
+"Les convictions sont des ennemis de la vérité plus dangereux que les mensonges. — Nietzsche",
+"Sans musique, la vie serait une erreur. — Nietzsche",
+"On paie cher pour être immortel : on meurt plusieurs fois de son vivant. — Nietzsche",
+"Toute vérité est simple. N'est-ce pas là un double mensonge ? — Nietzsche",
+"Il faut porter encore en soi un chaos pour pouvoir mettre au monde une étoile qui danse. — Nietzsche",
+"Ce qui est fait par amour est toujours au-delà du bien et du mal. — Nietzsche",
+"Le présent seul est vécu, mais tout le passé continue en lui. — Bergson",
+"Il faut agir en homme de pensée et penser en homme d'action. — Bergson",
+"L'existence précède l'essence. — Sartre",
+"L'enfer, c'est les autres. — Sartre",
+"On n'est pas libre d'être libre ou de ne pas l'être. — Sartre",
+"Tout homme qui se réfugie derrière l'excuse des passions, tout homme qui invente un déterminisme, est un homme de mauvaise foi. — Sartre",
+"Chaque homme doit inventer son chemin. — Sartre",
+"Il n'est pas certain que l'existence précède réellement l'essence, mais nous devons vivre comme si c'était vrai. — Sartre",
+"La vie commence de l'autre côté du désespoir. — Camus",
+"Il n'y a qu'un problème philosophique vraiment sérieux : c'est le suicide. — Camus",
+"Il faut imaginer Sisyphe heureux. — Camus",
+"Au milieu de l'hiver, j'apprenais enfin qu'il y avait en moi un été invincible. — Camus",
+"Vivre, c'est faire vivre l'absurde. — Camus",
+"L'absurde naît de cette confrontation entre l'appel humain et le silence déraisonnable du monde. — Camus",
+"Un homme, ça s'empêche. — Camus",
+"Le seul moyen de traiter avec un monde non libre est de devenir si absolument libre que votre existence même soit un acte de rébellion. — Camus",
+"On ne naît pas femme, on le devient. — Simone de Beauvoir",
+"Chaque fois que la transcendance retombe en immanence, il y a dégradation de l'existence. — Simone de Beauvoir",
+"Il n'est pas besoin d'être Dieu pour donner un sens à sa vie, il suffit d'avoir un but. — Simone de Beauvoir",
+"L'homme est mortel par crainte, immortel par désir. — Simone de Beauvoir",
+"La liberté est la source d'où l'art tout entier tire sa signification. — Simone de Beauvoir",
+"Le langage est la maison de l'être. — Heidegger",
+"Seul un Dieu peut encore nous sauver. — Heidegger",
+"Nous ne pensons pas encore. — Heidegger",
+"Le langage parle, non l'homme. — Heidegger",
+"Ce dont on ne peut parler, il faut le taire. — Wittgenstein",
+"Le monde est tout ce qui a lieu. — Wittgenstein",
+"La philosophie est un combat contre l'ensorcellement de notre intelligence par les moyens de notre langage. — Wittgenstein",
+"Le sens d'un mot est son usage dans le langage. — Wittgenstein",
+"Là où l'on ne peut parler, il faut se taire. — Wittgenstein",
+"Là où il y a pouvoir, il y a résistance. — Foucault",
+"La folie fascine parce qu'elle est savoir. — Foucault",
+"Il ne faut pas imaginer le monde bipolaire entre pouvoir et discours. — Foucault",
+"Le rhizome n'a ni commencement ni fin, il est toujours au milieu. — Deleuze",
+"Un concept est un ensemble de variations inséparables. — Deleuze",
+"Devenir, ce n'est pas atteindre une forme. — Deleuze",
+"Le mal est banal. — Hannah Arendt",
+"Le pardon est l'exact contraire de la vengeance. — Hannah Arendt",
+"Le pouvoir surgit là où les hommes agissent ensemble. — Hannah Arendt",
+"L'essence de la tyrannie totalitaire, c'est de rendre les hommes inutiles. — Hannah Arendt",
+"Le plus grand mal n'est pas fait par les monstres, mais par les gens ordinaires. — Hannah Arendt",
+"Toute passion accumule des faux-semblants, qui l'obscurcissent. — Bertrand Russell",
+"La difficulté n'est pas de trouver des solutions, mais de les reconnaître comme telles. — Bertrand Russell",
+"Le scepticisme, si désagréable qu'il soit, a une fonction à jouer dans le progrès de la pensée. — Bertrand Russell",
+"L'ennui de l'humanité est l'un des grands moteurs de l'histoire. — Bertrand Russell",
+"La science, c'est ce que nous savons ; la philosophie, c'est ce que nous ne savons pas. — Bertrand Russell",
+"Une théorie scientifique ne peut jamais être définitivement vérifiée, seulement réfutée. — Karl Popper",
+"La liberté est plus importante que l'égalité. — Karl Popper",
+"La véritable ignorance n'est pas l'absence de connaissance, mais le refus de l'acquérir. — Karl Popper",
+"L'esprit critique est la seule chose qui distingue nous des animaux. — Karl Popper",
+"Un roseau qui plie est plus fort qu'un chêne qui casse. — Jean de La Fontaine",
+"Le monde entier est une scène, et tous, hommes et femmes, n'en sont que les acteurs. — attribué à Shakespeare",
+"Le vrai voyage de découverte ne consiste pas à chercher de nouveaux paysages, mais à avoir de nouveaux yeux. — Marcel Proust",
+"La vie, c'est ce qui se passe pendant que l'on fait d'autres projets. — attribué à divers",
+"Le doute est le père de l'invention. — Galilée",
+"La nature est écrite en langage mathématique. — Galilée",
+"Nous avons tous assez de force pour supporter les maux d'autrui. — La Rochefoucauld",
+"L'hypocrisie est un hommage que le vice rend à la vertu. — La Rochefoucauld",
+"On ne donne rien si libéralement que ses conseils. — La Rochefoucauld",
+"Il est plus honteux de se défier de ses amis que d'en être trompé. — La Rochefoucauld",
+"Le cœur humain est un abîme. — attribué à divers moralistes",
+"Tout homme a en lui les moyens de réaliser sa liberté. — Jean-Paul Sartre",
+"Ce que nous appelons le début est souvent la fin. Et faire une fin, c'est faire un commencement. — T. S. Eliot",
+"Il n'y a pas de vent favorable pour celui qui ne sait pas où il va. — Montaigne",
+"La sagesse commence dans l'émerveillement. — Socrate",
+"Rien ne sert de courir, il faut partir à point. — Jean de La Fontaine",
+"Il faut, autant qu'on le peut, obliger tout le monde. — Jean de La Fontaine",
+"Tel est pris qui croyait prendre. — Jean de La Fontaine",
+"Patience et longueur de temps font plus que force ni que rage. — Jean de La Fontaine",
+"Le monde ne sera pas détruit par ceux qui font le mal, mais par ceux qui les regardent sans rien faire. — Albert Einstein",
+"L'imagination est plus importante que le savoir. — Albert Einstein",
+"Dieu ne joue pas aux dés. — Albert Einstein",
+"Deux choses sont infinies : l'univers et la bêtise humaine ; mais en ce qui concerne l'univers, je n'en ai pas encore acquis la certitude absolue. — Albert Einstein",
+"La folie, c'est de faire toujours la même chose et de s'attendre à un résultat différent. — attribué à Albert Einstein",
+"Apprends d'hier, vis d'aujourd'hui, espère pour demain. — Albert Einstein",
+"La science sans la religion est boiteuse, la religion sans la science est aveugle. — Albert Einstein",
+"La justice sans la force est impuissante ; la force sans la justice est tyrannique. — Pascal",
+"On ne badine pas avec l'amour. — Alfred de Musset",
+"Ceux qui peuvent vous faire croire à des absurdités peuvent vous faire commettre des atrocités. — Voltaire",
+"Une nation qui ne peut se défendre elle-même est vouée à disparaître. — attribué à divers stratèges",
+"La liberté des uns s'arrête là où commence celle des autres. — attribué à divers, tradition libérale",
+"L'histoire ne se répète pas, mais elle rime. — attribué à Mark Twain",
+"La vie n'est pas un problème à résoudre, mais une réalité à expérimenter. — Søren Kierkegaard",
+"La révolte est le propre de tout homme dans son rapport avec sa propre condition. — Camus",
+"L'homme est né bon, c'est la société qui le corrompt. — Rousseau",
+"Il n'y a pas de patrie sans liberté. — attribué à divers révolutionnaires",
+"Le peuple qui renonce à un peu de liberté pour un peu de sécurité ne mérite ni l'une ni l'autre. — attribué à Benjamin Franklin",
+"Le pouvoir tend à corrompre, et le pouvoir absolu corrompt absolument. — Lord Acton",
+"La démocratie est le pire des régimes, à l'exception de tous les autres. — attribué à Winston Churchill",
+"Il n'y a qu'un bonheur dans la vie, c'est d'aimer et d'être aimé. — George Sand",
+"Le bonheur est parfois caché dans l'inconnu. — Victor Hugo",
+"L'amitié double les joies et divise les peines. — attribué à Cicéron",
+"Aimer, c'est agir. — Victor Hugo",
+"La joie n'exclut pas la tristesse. — Antoine de Saint-Exupéry",
+"Il faut cultiver son propre jardin avant de vouloir cultiver celui des autres. — Voltaire",
+"Le bonheur des uns fait le malheur des autres. — proverbe philosophique",
+"Nous ne mourons qu'une fois, mais c'est pour si longtemps. — Molière",
+"La mort n'est rien pour nous, puisque tant que nous existons, la mort n'est pas là. — Épicure",
+"Le temps est un grand maître, dit-on, le malheur est qu'il tue ses élèves. — Louis-Ferdinand Céline",
+"Chaque instant de la vie est un pas vers la mort. — Corneille",
+"La mort n'est terrible que pour celui qui n'a pas su vivre. — Sénèque",
+"On ne meurt qu'une fois, et c'est pour si longtemps. — attribué à Molière",
+"L'homme est le seul animal qui sache qu'il doit mourir. — attribué à divers philosophes",
+"Le doute est un hommage rendu à l'espoir. — Georges Duhamel",
+"Il n'est pire aveugle que celui qui ne veut pas voir. — proverbe",
+"Sans la liberté de blâmer, il n'est point d'éloge flatteur. — Beaumarchais",
+"La connaissance s'acquiert par l'expérience, tout le reste n'est que de l'information. — attribué à Albert Einstein",
+"Ce qui se conçoit bien s'énonce clairement, et les mots pour le dire arrivent aisément. — Nicolas Boileau",
+"Toute vérité n'est pas bonne à dire. — proverbe classique",
+"Ce que nous savons est une goutte d'eau, ce que nous ignorons est un océan. — attribué à Isaac Newton",
+"Science sans conscience n'est que ruine de l'âme. — Rabelais",
+"Le sage regarde le doigt qui montre la lune, l'insensé regarde le doigt. — proverbe chinois",
+"Le courage, c'est de chercher la vérité et de la dire. — Jean Jaurès",
+"Il n'y a pas de vent favorable pour qui ne sait où aller. — attribué à Sénèque",
+"Rien ne se perd, rien ne se crée, tout se transforme. — Antoine Lavoisier",
+"Il vaut mieux allumer une bougie que maudire l'obscurité. — proverbe chinois",
+"Le succès, c'est d'aller d'échec en échec sans perdre son enthousiasme. — attribué à Winston Churchill",
+"Ce qui compte n'est pas la longueur de la vie mais sa profondeur. — Ralph Waldo Emerson",
+"Sois le changement que tu veux voir dans le monde. — attribué à Gandhi",
+"La grandeur d'un métier est peut-être, avant tout, d'unir des hommes. — Antoine de Saint-Exupéry",
+"Il n'est pas nécessaire d'espérer pour entreprendre, ni de réussir pour persévérer. — attribué à Guillaume d'Orange",
+"L'esprit qui n'a plus, sur aucun point, sa liberté d'examen, n'a plus d'estime pour lui-même. — Alain",
+"Le pessimisme est d'humeur, l'optimisme est de volonté. — Alain",
+"Il n'y a pas de hasard, il n'y a que des rendez-vous. — Paul Éluard",
+"Le doute méthodique n'est pas le doute sceptique. — Descartes",
+"Le vrai est ennemi du certain. — Alain",
+"L'attention est la forme la plus rare et la plus pure de la générosité. — Simone Weil",
+"Le mal que nous faisons ne nous procure pas ce que nous escomptions. — Simone Weil",
+"L'imagination et la fiction constituent plus des trois quarts de notre vie réelle. — Simone Weil",
+"La vraie générosité envers l'avenir consiste à tout donner au présent. — Albert Camus",
+"Toute œuvre d'art est l'enfant de son temps. — Wassily Kandinsky",
+"La beauté sauvera le monde. — Fiodor Dostoïevski",
+"Créer, c'est vivre deux fois. — Albert Camus",
+"Un artiste, c'est quelqu'un qui produit des choses dont les gens n'ont pas besoin. — Andy Warhol",
+"Toute perception est déjà une forme de création. — Maurice Merleau-Ponty",
+"Le monde est déjà commencé. — Maurice Merleau-Ponty",
+"Le monde est un livre dont chaque pas nous ouvre une page. — Fénelon",
+"La nature agit toujours par les voies les plus courtes. — Pierre de Fermat",
+"Regarde profondément dans la nature, et alors tu comprendras tout mieux. — attribué à Albert Einstein",
+"Nous sommes des poussières d'étoiles qui se contemplent elles-mêmes. — Carl Sagan",
+"La science n'est pas seulement compatible avec la spiritualité, elle en est une source profonde. — Carl Sagan",
+"Il faut battre le fer pendant qu'il est chaud. — proverbe",
+"On ne fait pas d'omelette sans casser des œufs. — proverbe",
+"Qui ne risque rien n'a rien. — proverbe",
+"L'habit ne fait pas le moine. — proverbe",
+"Chose promise, chose due. — proverbe",
+"Aide-toi, le ciel t'aidera. — Jean de La Fontaine",
+"Il n'y a pas de fumée sans feu. — proverbe",
+"Mieux vaut prévenir que guérir. — proverbe"
+];
+
+const MOODS = [
+  {v:1,e:'😞',l:'Difficile'},
+  {v:2,e:'😕',l:'Fatigué·e'},
+  {v:3,e:'😐',l:'Neutre'},
+  {v:4,e:'🙂',l:'Plutôt bien'},
+  {v:5,e:'😄',l:'Au top'},
+];
+
+const CATEGORIES = [
+  {key:'sante',   label:'Santé',   icon:'💗', color:'var(--coral)',  soft:'var(--coral-soft)'},
+  {key:'travail', label:'Travail', icon:'💼', color:'var(--violet)', soft:'var(--violet-soft)'},
+  {key:'famille', label:'Famille', icon:'👨‍👩‍👧', color:'var(--teal)',   soft:'var(--teal-soft)'},
+  {key:'sport',   label:'Sport',   icon:'🏃', color:'var(--amber)',  soft:'var(--amber-soft)'},
+];
+
+function emptySections(){
+  const s = {};
+  CATEGORIES.forEach(c => s[c.key] = []);
+  return s;
+}
+
+function defaultState(){
+  return {
+    points: 0,
+    history: {}, // date -> count of point-earning actions that day
+    lastMessageDate: null,
+    dailyPlan: { date: todayStr(), finalized:false, sections: emptySections() },
+    routines: {
+      morning: [
+        {id:'m1', text:'Levé avant 6:30 am', done:false},
+        {id:'m2', text:'Étirements', done:false},
+        {id:'m3', text:'Gainage', done:false},
+        {id:'m4', text:'Review work calendar', done:false},
+      ],
+      evening: [
+        {id:'e1', text:'Préparer ce qu\'il faut pour demain', done:false},
+        {id:'e2', text:'Couper les écrans 30 min avant de dormir', done:false},
+        {id:'e3', text:'Revoir les objectifs et accomplissements de la journée et préparer le lendemain', done:false},
+      ],
+    },
+    habits: [
+      {id:'h1', icon:'💧', name:'Boire 1.5L d\'eau', done:false},
+      {id:'h2', icon:'😴', name:'Sommeil suffisant', done:false},
+      {id:'h3', icon:'🚭', name:'Journée sans tabac', done:false},
+      {id:'h4', icon:'🚫', name:'Journée sans alcool', done:false},
+    ],
+    goals: [],
+    moodLog: [], // {date, mood, energy}
+    dailyLogs: {}, // date -> snapshot for monthly/yearly stats
+    lastResetDate: todayStr(),
+  };
+}
+
+let state = null;
+let activeTab = 'today';
+let flowStep = 'message'; // 'message' -> 'planning' -> 'done'
+let statsPeriod = 'month'; // 'month' -> 'year'
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+    } else {
+      state = defaultState();
+    }
+  } catch(e){
+    state = defaultState();
+  }
+  migrate();
+  dailyReset();
+  flowStep = state.dailyPlan.finalized ? 'done' : (state.lastMessageDate === todayStr() ? 'planning' : 'message');
+  saveState();
+  render();
+}
+
+function migrate(){
+  if(!state.dailyPlan) state.dailyPlan = { date: todayStr(), finalized:false, sections: emptySections() };
+  if(!state.dailyPlan.sections) state.dailyPlan.sections = emptySections();
+  CATEGORIES.forEach(c => { if(!state.dailyPlan.sections[c.key]) state.dailyPlan.sections[c.key] = []; });
+  if(!state.dailyLogs) state.dailyLogs = {};
+  syncRoutines();
+  syncHabits();
+  if(state.goals) state.goals = state.goals.filter(g => g.id !== 'g1');
+}
+
+function buildDaySnapshot(dateStr){
+  const planSections = (state.dailyPlan && state.dailyPlan.date === dateStr) ? state.dailyPlan.sections : emptySections();
+  const plan = {};
+  CATEGORIES.forEach(c=>{
+    const items = planSections[c.key] || [];
+    plan[c.key] = {done: items.filter(i=>i.done).length, total: items.length};
+  });
+  return {
+    points: state.history[dateStr] || 0,
+    habits: {done: state.habits.filter(h=>h.done).length, total: state.habits.length},
+    routineMorning: {done: state.routines.morning.filter(i=>i.done).length, total: state.routines.morning.length},
+    routineEvening: {done: state.routines.evening.filter(i=>i.done).length, total: state.routines.evening.length},
+    plan,
+  };
+}
+
+function syncRoutines(){
+  const def = defaultState().routines;
+  if(!state.routines) state.routines = {morning:[], evening:[]};
+  ['morning','evening'].forEach(period=>{
+    const existing = state.routines[period] || [];
+    state.routines[period] = def[period].map(item=>{
+      const match = existing.find(e=>e.id===item.id);
+      return {id:item.id, text:item.text, done: match ? match.done : false};
+    });
+  });
+}
+
+function syncHabits(){
+  const def = defaultState().habits;
+  const existing = state.habits || [];
+  state.habits = def.map(item=>{
+    const match = existing.find(e=>e.id===item.id);
+    return {id:item.id, icon:item.icon, name:item.name, done: match ? match.done : false};
+  });
+}
+
+async function saveState(){
+  try{
+    state.dailyLogs[todayStr()] = buildDaySnapshot(todayStr());
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e){
+    console.error('Erreur de sauvegarde', e);
+    showToast('Sauvegarde impossible pour le moment');
+  }
+}
+
+function dailyReset(){
+  const t = todayStr();
+  if(state.lastResetDate !== t){
+    state.dailyLogs[state.lastResetDate] = buildDaySnapshot(state.lastResetDate);
+    state.routines.morning.forEach(i=>i.done=false);
+    state.routines.evening.forEach(i=>i.done=false);
+    state.habits.forEach(h=>h.done=false);
+    state.dailyPlan = { date:t, finalized:false, sections: emptySections() };
+    state.lastResetDate = t;
+  }
+}
+
+function addPoint(n=1){
+  state.points += n;
+  const t = todayStr();
+  state.history[t] = (state.history[t]||0) + n;
+}
+function removePoint(n=1){
+  state.points = Math.max(0, state.points - n);
+  const t = todayStr();
+  state.history[t] = Math.max(0,(state.history[t]||0) - n);
+}
+
+function computeStreak(){
+  let streak = 0;
+  let d = new Date();
+  for(;;){
+    const key = d.toISOString().slice(0,10);
+    const c = state.history[key] || 0;
+    if(c > 0){ streak++; d.setDate(d.getDate()-1); }
+    else {
+      if(key === todayStr()){ d.setDate(d.getDate()-1); continue; }
+      break;
+    }
+  }
+  return streak;
+}
+
+function level(){
+  const lvl = Math.floor(state.points / 50) + 1;
+  const inLvl = state.points % 50;
+  return {lvl, inLvl, pct: Math.round((inLvl/50)*100)};
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+function checkSVG(){ return '<svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,6"/></svg>'; }
+function starSVG(filled){
+  return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${filled?'#2B3340':'#E3E1DB'}" stroke="none"/></svg>`;
+}
+
+/* ---------- ACTIONS: routines & habits ---------- */
+function toggleRoutine(period, id){
+  const item = state.routines[period].find(i=>i.id===id);
+  item.done = !item.done;
+  item.done ? addPoint(1) : removePoint(1);
+  saveState(); render();
+}
+function toggleHabit(id){
+  const h = state.habits.find(i=>i.id===id);
+  h.done = !h.done;
+  h.done ? addPoint(2) : removePoint(2);
+  saveState(); render();
+  if(h.done) showToast('Habitude enregistrée');
+}
+
+/* ---------- ACTIONS: daily plan by category ---------- */
+function addPlanItem(catKey, text){
+  if(!text.trim()) return;
+  state.dailyPlan.sections[catKey].push({id:'p'+Date.now()+Math.random().toString(36).slice(2,6), text:text.trim(), done:false, subtasks:[]});
+  saveState(); render();
+}
+function deletePlanItem(catKey, id){
+  state.dailyPlan.sections[catKey] = state.dailyPlan.sections[catKey].filter(i=>i.id!==id);
+  saveState(); render();
+}
+function togglePlanItem(catKey, id){
+  const item = state.dailyPlan.sections[catKey].find(i=>i.id===id);
+  item.done = !item.done;
+  item.done ? addPoint(3) : removePoint(3);
+  saveState(); render();
+  if(item.done) showToast('Objectif atteint');
+}
+function addPlanSubtask(catKey, itemId, text){
+  if(!text.trim()) return;
+  const item = state.dailyPlan.sections[catKey].find(i=>i.id===itemId);
+  item.subtasks.push({id:'ps'+Date.now(), text:text.trim(), done:false});
+  saveState(); render();
+}
+function togglePlanSubtask(catKey, itemId, subId){
+  const item = state.dailyPlan.sections[catKey].find(i=>i.id===itemId);
+  const s = item.subtasks.find(i=>i.id===subId);
+  s.done = !s.done;
+  s.done ? addPoint(1) : removePoint(1);
+  if(item.subtasks.length && item.subtasks.every(x=>x.done) && !item.done){
+    item.done = true; addPoint(1);
+  } else if(item.done && !item.subtasks.every(x=>x.done)){
+    item.done = false;
+  }
+  saveState(); render();
+}
+function finalizePlan(){
+  state.dailyPlan.finalized = true;
+  addPoint(2);
+  flowStep = 'done';
+  saveState(); render();
+  showToast('Plan de la journée validé');
+}
+function editPlan(){
+  state.dailyPlan.finalized = false;
+  flowStep = 'planning';
+  render();
+}
+
+/* ---------- ACTIONS: goals ---------- */
+function addGoalStep(goalId, text){
+  if(!text.trim()) return;
+  const g = state.goals.find(i=>i.id===goalId);
+  g.steps.push({id:'gs'+Date.now(), text:text.trim(), done:false});
+  saveState(); render();
+}
+function toggleGoalStep(goalId, stepId){
+  const g = state.goals.find(i=>i.id===goalId);
+  const s = g.steps.find(i=>i.id===stepId);
+  s.done = !s.done;
+  s.done ? addPoint(2) : removePoint(2);
+  saveState(); render();
+  if(s.done && g.steps.every(x=>x.done)) showToast(`Objectif « ${g.title} » atteint`);
+}
+function addGoal(title){
+  if(!title.trim()) return;
+  state.goals.push({id:'g'+Date.now(), title:title.trim(), steps:[]});
+  saveState(); render();
+}
+function deleteGoal(id){
+  state.goals = state.goals.filter(g=>g.id!==id);
+  saveState(); render();
+}
+
+/* ---------- ACTIONS: morning message & mood ---------- */
+function readMorningMsg(){
+  state.lastMessageDate = todayStr();
+  addPoint(1);
+  flowStep = 'planning';
+  saveState(); render();
+}
+function selectMood(v){ window._selMood = v; render(); }
+function saveMood(){
+  const mood = window._selMood;
+  const energy = document.getElementById('energyRange') ? parseInt(document.getElementById('energyRange').value) : 5;
+  if(!mood){ showToast('Choisis d\'abord une humeur'); return; }
+  state.moodLog.unshift({date:new Date().toISOString(), mood, energy});
+  state.moodLog = state.moodLog.slice(0,30);
+  addPoint(1);
+  window._selMood = null;
+  saveState(); render();
+  showToast('Moment enregistré');
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  const app = document.getElementById('app');
+  const {lvl, pct} = level();
+  const streak = computeStreak();
+  const msgIdx = dayOfYear(new Date()) % MESSAGES.length;
+  const msgReadToday = state.lastMessageDate === todayStr();
+
+  app.innerHTML = `
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">${badgeSVG()}</div>
+        <div><h1>Élan</h1><span>Organisation & énergie</span></div>
+      </div>
+      <div class="streak-badge">${streak} j</div>
+    </div>
+
+    <div class="vitality">
+      <div class="vitality-top">
+        <div class="lvl">Niveau ${lvl}</div>
+        <div class="pts">${state.points} pts</div>
+      </div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+    </div>
+
+    <div id="main-zone"></div>
+  `;
+
+  const zone = document.getElementById('main-zone');
+
+  if(flowStep === 'message'){
+    zone.innerHTML = renderStepMessage(msgIdx);
+    return;
+  }
+  if(flowStep === 'planning'){
+    zone.innerHTML = renderStepPlanning();
+    return;
+  }
+
+  // flowStep === 'done' -> normal app with tabs
+  zone.innerHTML = `
+    <div class="tabs">
+      <div class="tab ${activeTab==='today'?'active':''}" onclick="switchTab('today')">Aujourd'hui</div>
+      <div class="tab ${activeTab==='goals'?'active':''}" onclick="switchTab('goals')">Objectifs</div>
+      <div class="tab ${activeTab==='mood'?'active':''}" onclick="switchTab('mood')">Humeur</div>
+      <div class="tab ${activeTab==='stats'?'active':''}" onclick="switchTab('stats')">Stats</div>
+    </div>
+    <div id="tab-content"></div>
+  `;
+  const content = document.getElementById('tab-content');
+  if(activeTab==='today') content.innerHTML = renderToday();
+  if(activeTab==='goals') content.innerHTML = renderGoals();
+  if(activeTab==='mood') content.innerHTML = renderMood();
+  if(activeTab==='stats') content.innerHTML = renderStats();
+}
+
+function renderStepMessage(msgIdx){
+  return `
+    <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div></div>
+    <div class="step-label">Étape 1 sur 2 · Le mot du jour</div>
+    <div class="morning">
+      <div class="morning-eyebrow">Message du matin</div>
+      <p class="morning-msg">${MESSAGES[msgIdx]}</p>
+      <button class="morning-btn" onclick="readMorningMsg()">Continuer vers ma planification →</button>
+    </div>
+  `;
+}
+
+function renderStepPlanning(){
+  let h = `<div class="step-indicator"><div class="step-dot active"></div><div class="step-dot active"></div></div>`;
+  h += `<div class="step-label">Étape 2 sur 2 · Planifie ta journée</div>`;
+  h += `<div class="plan-card">`;
+  h += `<p class="plan-hint">Prends deux minutes pour poser tes intentions du jour, domaine par domaine. Une section vide, ce n'est pas grave.</p>`;
+  h += CATEGORIES.map(planCategoryBlock).join('');
+  h += `<button class="plan-validate" onclick="finalizePlan()">Valider mon plan du jour →</button>`;
+  h += `</div>`;
+  return h;
+}
+
+function badgeSVG(){
+  return `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="13" width="4" height="8" rx="1" fill="white"/><rect x="10" y="8" width="4" height="13" rx="1" fill="white"/><rect x="16" y="3" width="4" height="18" rx="1" fill="white"/></svg>`;
+}
+
+function renderToday(){
+  let h = '';
+  h += `<div class="section-title">Routine du matin</div>`;
+  h += state.routines.morning.map(i=>routineRow('morning',i)).join('');
+
+  h += renderPlanningResult();
+
+  h += `<div class="section-title">Habitudes saines</div>`;
+  h += `<div class="card">` + state.habits.map(habitRow).join('<div style="height:8px"></div>') + `</div>`;
+
+  h += `<div class="section-title">Routine du soir</div>`;
+  h += state.routines.evening.map(i=>routineRow('evening',i)).join('');
+  return h;
+}
+
+function routineRow(period, item){
+  return `<div class="card row">
+    <div class="check ${item.done?'on':''}" onclick="toggleRoutine('${period}','${item.id}')">${checkSVG()}</div>
+    <div class="row-label ${item.done?'done':''}">${item.text}</div>
+  </div>`;
+}
+
+function habitRow(h){
+  return `<div class="row">
+    <div class="icon-chip">${h.icon}</div>
+    <div class="row-label ${h.done?'done':''}">${h.name}</div>
+    <div class="check ${h.done?'on':''}" onclick="toggleHabit('${h.id}')">${checkSVG()}</div>
+  </div>`;
+}
+
+function renderPlanningResult(){
+  const counts = CATEGORIES.map(c => ({...c, n: state.dailyPlan.sections[c.key].length}));
+  let h = `<div class="section-title">Mes objectifs du jour <span class="edit-link" onclick="editPlan()">Modifier le plan</span></div>`;
+  h += `<div class="plan-summary">${counts.map(c=>`<div class="sum-chip">${c.icon} ${c.n}</div>`).join('')}</div>`;
+  h += CATEGORIES.map(planCategoryBlock).join('');
+  return h;
+}
+
+function planCategoryBlock(cat){
+  const items = state.dailyPlan.sections[cat.key];
+  return `<div class="cat-block">
+    <div class="cat-head">
+      <div class="icon-chip" style="background:${cat.soft};">${cat.icon}</div>
+      <div class="cat-label" style="color:${cat.color}">${cat.label}</div>
+    </div>
+    ${items.length ? items.map(it=>planItemRow(cat.key,it)).join('') : `<div class="cat-empty">Rien de prévu pour l'instant</div>`}
+    <div class="add-bar mini">
+      <input placeholder="Ajouter une intention…" onkeydown="if(event.key==='Enter'){addPlanItem('${cat.key}', this.value); this.value='';}">
+      <button onclick="const i=this.previousElementSibling; addPlanItem('${cat.key}', i.value); i.value='';">+</button>
+    </div>
+  </div>`;
+}
+
+function planItemRow(catKey, it){
+  const total = it.subtasks.length;
+  const done = it.subtasks.filter(s=>s.done).length;
+  const pct = total ? Math.round((done/total)*100) : (it.done?100:0);
+  return `<div class="card">
+    <div class="row">
+      <div class="check ${it.done?'on':''}" onclick="togglePlanItem('${catKey}','${it.id}')">${checkSVG()}</div>
+      <div class="row-label ${it.done?'done':''}">${escapeHtml(it.text)}</div>
+      <button class="del-btn" onclick="deletePlanItem('${catKey}','${it.id}')">✕</button>
+    </div>
+    ${total ? `<div class="progress-mini"><div class="f" style="width:${pct}%"></div></div>` : ''}
+    <div class="subtasks">
+      ${it.subtasks.map(s=>`
+        <div class="sub-row">
+          <div class="sub-check ${s.done?'on':''}" onclick="togglePlanSubtask('${catKey}','${it.id}','${s.id}')">${checkSVG()}</div>
+          <div class="sub-label ${s.done?'done':''}">${escapeHtml(s.text)}</div>
+        </div>`).join('')}
+      <div class="sub-row">
+        <input class="sub-input" placeholder="Ajouter une étape…"
+          onkeydown="if(event.key==='Enter'){addPlanSubtask('${catKey}','${it.id}', this.value); this.value='';}">
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderGoals(){
+  let h = state.goals.length ? state.goals.map(goalCard).join('') : `<div class="card empty">Pas encore d'objectif. Découpe un grand projet en petites étapes 👇</div>`;
+  h += `<div class="add-bar"><input id="newGoalInput" placeholder="Nouvel objectif…" onkeydown="if(event.key==='Enter'){addGoal(this.value); this.value='';}"><button onclick="const i=document.getElementById('newGoalInput'); addGoal(i.value); i.value='';">+</button></div>`;
+  return h;
+}
+
+function goalCard(g){
+  const total = g.steps.length;
+  const done = g.steps.filter(s=>s.done).length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  const stars = Array.from({length: Math.max(total,1)}, (_,i)=> i < done);
+  return `<div class="goal-card">
+    <div class="goal-head">
+      <div class="goal-title">${escapeHtml(g.title)}</div>
+      <button class="del-btn" onclick="deleteGoal('${g.id}')">✕</button>
+    </div>
+    <div class="goal-pct">${total? pct+'% terminé' : 'Ajoute des étapes'}</div>
+    <div class="steps" style="margin-top:8px;">
+      ${g.steps.map(s=>`
+        <div class="sub-row">
+          <div class="sub-check ${s.done?'on':''}" onclick="toggleGoalStep('${g.id}','${s.id}')">${checkSVG()}</div>
+          <div class="sub-label ${s.done?'done':''}">${escapeHtml(s.text)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="constellation">${stars.map(f=>`<div class="star">${starSVG(f)}</div>`).join('')}</div>
+    <div class="add-bar" style="margin-top:10px;">
+      <input placeholder="Ajouter une étape…" onkeydown="if(event.key==='Enter'){addGoalStep('${g.id}', this.value); this.value='';}">
+      <button onclick="const i=this.previousElementSibling; addGoalStep('${g.id}', i.value); i.value='';">+</button>
+    </div>
+  </div>`;
+}
+
+function renderMood(){
+  const sel = window._selMood;
+  let h = `<div class="section-title">Comment tu te sens là, maintenant ?</div>`;
+  h += `<div class="mood-grid">${MOODS.map(m=>`
+    <div class="mood-opt ${sel===m.v?'sel':''}" onclick="selectMood(${m.v})">${m.e}</div>
+  `).join('')}</div>`;
+  h += `<div class="slider-wrap">
+    <div class="slider-label"><span>Niveau d'énergie</span><span id="energyVal">5/10</span></div>
+    <input type="range" min="1" max="10" value="5" id="energyRange" oninput="document.getElementById('energyVal').textContent=this.value+'/10'">
+  </div>`;
+  h += `<button class="mood-save" onclick="saveMood()">Enregistrer ce moment</button>`;
+  h += `<div class="section-title">Historique récent</div>`;
+  h += state.moodLog.length ? `<div class="history">${state.moodLog.slice(0,8).map(m=>{
+    const em = MOODS.find(x=>x.v===m.mood)?.e || '🙂';
+    const d = new Date(m.date);
+    const ds = d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<div class="hist-row"><span class="hist-emoji">${em}</span><span>Énergie ${m.energy}/10</span><span class="hist-date">${ds}</span></div>`;
+  }).join('')}</div>` : `<div class="card empty">Pas encore d'historique.</div>`;
+  return h;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function setStatsPeriod(p){ statsPeriod = p; render(); }
+
+function moisLabel(d){
+  const s = d.toLocaleDateString('fr-FR', {month:'long', year:'numeric'});
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function aggregate(entries, moods){
+  const daysLogged = entries.length;
+  const totalPoints = entries.reduce((s,e)=>s+(e.points||0),0);
+  const sumField = (key) => entries.reduce((acc,e)=>({done:acc.done+e[key].done, total:acc.total+e[key].total}), {done:0,total:0});
+  const morning = sumField('routineMorning');
+  const evening = sumField('routineEvening');
+  const habits = sumField('habits');
+  const categoryTotals = {};
+  CATEGORIES.forEach(c=>{
+    categoryTotals[c.key] = entries.reduce((acc,e)=>{
+      const p = (e.plan && e.plan[c.key]) || {done:0,total:0};
+      return {done:acc.done+p.done, total:acc.total+p.total};
+    }, {done:0,total:0});
+  });
+  const moodAvg = moods.length ? moods.reduce((s,m)=>s+m.mood,0)/moods.length : null;
+  const energyAvg = moods.length ? moods.reduce((s,m)=>s+m.energy,0)/moods.length : null;
+  return {
+    daysLogged, totalPoints,
+    morningRate: morning.total ? Math.round((morning.done/morning.total)*100) : 0,
+    eveningRate: evening.total ? Math.round((evening.done/evening.total)*100) : 0,
+    habitsRate: habits.total ? Math.round((habits.done/habits.total)*100) : 0,
+    categoryTotals, moodAvg, energyAvg,
+  };
+}
+
+function statCard(icon, value, label){
+  return `<div class="stat-card"><div class="stat-icon">${icon}</div><div class="stat-num">${value}</div><div class="stat-label">${label}</div></div>`;
+}
+
+function rateBar(label, pct){
+  return `<div class="rate-row">
+    <div class="rate-top"><span>${label}</span><span>${pct}%</span></div>
+    <div class="progress-mini"><div class="f" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+function renderStats(){
+  const now = new Date();
+  const monthKey = now.toISOString().slice(0,7);
+  const yearKey = now.toISOString().slice(0,4);
+  const logEntries = Object.entries(state.dailyLogs || {});
+  const monthEntries = logEntries.filter(([d])=>d.startsWith(monthKey)).map(([,v])=>v);
+  const yearEntries = logEntries.filter(([d])=>d.startsWith(yearKey)).map(([,v])=>v);
+  const monthMoods = state.moodLog.filter(m=>m.date.slice(0,7)===monthKey);
+  const yearMoods = state.moodLog.filter(m=>m.date.slice(0,4)===yearKey);
+
+  const data = statsPeriod==='month' ? aggregate(monthEntries, monthMoods) : aggregate(yearEntries, yearMoods);
+  const periodLabel = statsPeriod==='month' ? moisLabel(now) : `Année ${yearKey}`;
+
+  let h = `<div class="tabs" style="margin-bottom:16px;">
+    <div class="tab ${statsPeriod==='month'?'active':''}" onclick="setStatsPeriod('month')">Ce mois</div>
+    <div class="tab ${statsPeriod==='year'?'active':''}" onclick="setStatsPeriod('year')">Cette année</div>
+  </div>`;
+
+  h += `<div class="section-title">${periodLabel}</div>`;
+
+  if(data.daysLogged === 0){
+    h += `<div class="card empty">Pas encore de données pour cette période. Reviens quand tu auras utilisé l'app quelques jours 🌱</div>`;
+    return h;
+  }
+
+  h += `<div class="stat-grid">`;
+  h += statCard('⭐', data.totalPoints, 'points gagnés');
+  h += statCard('📅', data.daysLogged, 'jours actifs');
+  h += statCard('😊', data.moodAvg!=null ? data.moodAvg.toFixed(1)+'/5' : '—', 'humeur moyenne');
+  h += statCard('⚡', data.energyAvg!=null ? data.energyAvg.toFixed(1)+'/10' : '—', 'énergie moyenne');
+  h += `</div>`;
+
+  h += `<div class="section-title">Régularité</div>`;
+  h += `<div class="card">`;
+  h += rateBar('Routine du matin', data.morningRate);
+  h += rateBar('Habitudes saines', data.habitsRate);
+  h += rateBar('Routine du soir', data.eveningRate);
+  h += `</div>`;
+
+  h += `<div class="section-title">Objectifs accomplis par domaine</div>`;
+  h += `<div class="card">`;
+  h += CATEGORIES.map(c=>{
+    const d = data.categoryTotals[c.key];
+    const pct = d.total ? Math.round((d.done/d.total)*100) : 0;
+    return `<div class="cat-stat-row">
+      <div class="icon-chip" style="background:${c.soft}">${c.icon}</div>
+      <div style="flex:1;">
+        <div class="cat-stat-top"><span>${c.label}</span><span>${d.done}/${d.total}</span></div>
+        <div class="progress-mini"><div class="f" style="width:${pct}%;background:${c.color}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+  h += `</div>`;
+
+  return h;
+}
+
+function switchTab(t){ activeTab = t; render(); }
+
+loadState();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

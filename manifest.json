@@ -1,0 +1,17 @@
+{
+  "name": "Élan — Organisation & énergie",
+  "short_name": "Élan",
+  "description": "Aide à l'organisation quotidienne et au suivi d'objectifs pour les personnes atteintes de troubles des fonctions exécutives.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F5F3",
+  "theme_color": "#2B3340",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
