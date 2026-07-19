@@ -732,9 +732,12 @@ function buildDaySnapshot(dateStr){
     const items = planSections[c.key] || [];
     plan[c.key] = {done: items.filter(i=>i.done).length, total: items.length};
   });
+  const habitsDetail = {};
+  state.habits.forEach(h => { habitsDetail[h.id] = h.done; });
   return {
     points: state.history[dateStr] || 0,
     habits: {done: state.habits.filter(h=>h.done).length, total: state.habits.length},
+    habitsDetail,
     routineMorning: {done: state.routines.morning.filter(i=>i.done).length, total: state.routines.morning.length},
     routineEvening: {done: state.routines.evening.filter(i=>i.done).length, total: state.routines.evening.length},
     plan,
@@ -1176,6 +1179,10 @@ function aggregate(entries, moods){
       return {done:acc.done+p.done, total:acc.total+p.total};
     }, {done:0,total:0});
   });
+  const habitDetailCount = (id) => entries.reduce((acc,e)=>{
+    const done = e.habitsDetail ? !!e.habitsDetail[id] : false;
+    return {done: acc.done + (done?1:0), total: acc.total + 1};
+  }, {done:0,total:0});
   const moodAvg = moods.length ? moods.reduce((s,m)=>s+m.mood,0)/moods.length : null;
   const energyAvg = moods.length ? moods.reduce((s,m)=>s+m.energy,0)/moods.length : null;
   return {
@@ -1184,6 +1191,8 @@ function aggregate(entries, moods){
     eveningRate: evening.total ? Math.round((evening.done/evening.total)*100) : 0,
     habitsRate: habits.total ? Math.round((habits.done/habits.total)*100) : 0,
     categoryTotals, moodAvg, energyAvg,
+    tabac: habitDetailCount('h3'),
+    alcool: habitDetailCount('h4'),
   };
 }
 
@@ -1194,6 +1203,14 @@ function statCard(icon, value, label){
 function rateBar(label, pct){
   return `<div class="rate-row">
     <div class="rate-top"><span>${label}</span><span>${pct}%</span></div>
+    <div class="progress-mini"><div class="f" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+function habitDetailRow(icon, label, d){
+  const pct = d.total ? Math.round((d.done/d.total)*100) : 0;
+  return `<div class="rate-row">
+    <div class="rate-top"><span>${icon} ${label}</span><span>${d.done}/${d.total} jours · ${pct}%</span></div>
     <div class="progress-mini"><div class="f" style="width:${pct}%"></div></div>
   </div>`;
 }
@@ -1235,6 +1252,12 @@ function renderStats(){
   h += rateBar('Routine du matin', data.morningRate);
   h += rateBar('Habitudes saines', data.habitsRate);
   h += rateBar('Routine du soir', data.eveningRate);
+  h += `</div>`;
+
+  h += `<div class="section-title">Tabac & alcool</div>`;
+  h += `<div class="card">`;
+  h += habitDetailRow('🚭', 'Jours sans tabac', data.tabac);
+  h += habitDetailRow('🚫', 'Jours sans alcool', data.alcool);
   h += `</div>`;
 
   h += `<div class="section-title">Objectifs accomplis par domaine</div>`;
